@@ -29,6 +29,7 @@ const FILES = {
   '/app.js': ['app.js', JS],
   '/requests.js': ['requests.js', JS],
   '/flow.js': ['flow.js', JS],
+  '/sidebar.js': ['sidebar.js', JS],
 };
 
 // The page reloads itself when its own files change.

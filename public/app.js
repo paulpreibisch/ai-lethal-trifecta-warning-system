@@ -7,6 +7,7 @@
 // the summary is Claude's own description of a command, so neither is trusted HTML.
 
 import { initRequests } from './requests.js';
+import { initSidebar } from './sidebar.js';
 
 const listEl = document.getElementById('cards');
 const connEl = document.getElementById('conn');
@@ -398,6 +399,24 @@ setInterval(async () => {
 // --- Tabs: permission cards, or the questions you type to Claude (see requests.js) ---
 
 const requests = initRequests({ el, copyRow, stamp, ago, root: document.getElementById('requests') });
+initSidebar({ el, stamp, root: document.getElementById('sidebarList'), countEl: document.getElementById('sidebarCount') });
+
+// The side panel's own show/hide, independent of which tab is open; remembered between visits.
+const sidebarEl = document.getElementById('sidebar');
+const sidebarToggle = document.getElementById('sidebarToggle');
+let sidebarOpen = true;
+try { sidebarOpen = localStorage.getItem('sidebar-open') !== 'off'; } catch { /* default to open */ }
+function applySidebar() {
+  sidebarEl.classList.toggle('collapsed', !sidebarOpen);
+  sidebarToggle.setAttribute('aria-expanded', String(sidebarOpen));
+  sidebarToggle.textContent = sidebarOpen ? '📜 Hide log' : '📜 Log';
+}
+applySidebar();
+sidebarToggle.addEventListener('click', () => {
+  sidebarOpen = !sidebarOpen;
+  try { localStorage.setItem('sidebar-open', sidebarOpen ? 'on' : 'off'); } catch { /* fine */ }
+  applySidebar();
+});
 const TABS = {
   permissions: { tab: document.getElementById('tab-permissions'), panes: [statsEl, listEl] },
   requests: { tab: document.getElementById('tab-requests'), panes: [document.getElementById('requests')] },
